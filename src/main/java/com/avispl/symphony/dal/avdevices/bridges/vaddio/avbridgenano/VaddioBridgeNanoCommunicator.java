@@ -3,10 +3,6 @@
  */
 package com.avispl.symphony.dal.avdevices.bridges.vaddio.avbridgenano;
 
-import java.net.ConnectException;
-import java.net.Socket;
-import java.net.SocketTimeoutException;
-import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -138,52 +134,6 @@ public class VaddioBridgeNanoCommunicator extends SshCommunicator implements Mon
 		this.setCommandSuccessList(Arrays.asList("> ", "NOW!\r\r\n"));
 		this.setLoginSuccessList(Collections.singletonList("> "));
 		this.setLoginErrorList(Collections.singletonList("Permission denied, please try again."));
-	}
-
-	/**
-	 * {@inheritDoc}
-	 * <p>
-	 *
-	 * Check for available devices before retrieving the value
-	 * ping latency information to Symphony
-	 */
-	@Override
-	public int ping() throws Exception {
-		if (isInitialized()) {
-			long pingResultTotal = 0L;
-
-			for (int i = 0; i < this.getPingAttempts(); i++) {
-				long startTime = System.currentTimeMillis();
-
-				try (Socket puSocketConnection = new Socket(this.host, this.getPort())) {
-					puSocketConnection.setSoTimeout(this.getPingTimeout());
-					if (puSocketConnection.isConnected()) {
-						long pingResult = System.currentTimeMillis() - startTime;
-						pingResultTotal += pingResult;
-						if (this.logger.isTraceEnabled()) {
-							this.logger.trace(String.format("PING OK: Attempt #%s to connect to %s on port %s succeeded in %s ms", i + 1, host, this.getPort(), pingResult));
-						}
-					} else {
-						if (this.logger.isDebugEnabled()) {
-							logger.debug(String.format("PING DISCONNECTED: Connection to %s did not succeed within the timeout period of %sms", host, this.getPingTimeout()));
-						}
-						return this.getPingTimeout();
-					}
-				} catch (SocketTimeoutException | ConnectException tex) {
-					throw new SocketTimeoutException("Socket connection timed out");
-				} catch (UnknownHostException tex) {
-					throw new SocketTimeoutException("Socket connection timed out" + tex.getMessage());
-				} catch (Exception e) {
-					if (this.logger.isWarnEnabled()) {
-						this.logger.warn(String.format("PING TIMEOUT: Connection to %s did not succeed, UNKNOWN ERROR %s: ", host, e.getMessage()));
-					}
-					return this.getPingTimeout();
-				}
-			}
-			return Math.max(1, Math.toIntExact(pingResultTotal / this.getPingAttempts()));
-		} else {
-			throw new IllegalStateException("Cannot use device class without calling init() first");
-		}
 	}
 
 	/**
@@ -443,7 +393,7 @@ public class VaddioBridgeNanoCommunicator extends SshCommunicator implements Mon
 
 			String currentValue = AudioInput.getValueByName(keyName).trim();
 			if (String.valueOf(VaddioNanoConstant.NUMBER_ONE).equalsIgnoreCase(value) && !data.contains(currentValue)) {
-				data = data + (VaddioNanoConstant.SPACE + currentValue);
+				data = data + VaddioNanoConstant.SPACE + currentValue;
 			}
 			if (String.valueOf(VaddioNanoConstant.ZERO).equalsIgnoreCase(value)) {
 				data = data.replace(currentValue, VaddioNanoConstant.EMPTY);

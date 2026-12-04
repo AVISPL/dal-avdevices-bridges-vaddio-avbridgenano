@@ -47,7 +47,7 @@ public enum PropertiesControlList {
 	 * @return PropertiesControlList is PropertiesControlList enum instance
 	 */
 	public static PropertiesControlList getControlGroupNameByValue(String value) {
-		for (PropertiesControlList controlGroup : PropertiesControlList.values()) {
+		for (PropertiesControlList controlGroup : values()) {
 			if (controlGroup.getName().equalsIgnoreCase(value)) {
 				return controlGroup;
 			}
