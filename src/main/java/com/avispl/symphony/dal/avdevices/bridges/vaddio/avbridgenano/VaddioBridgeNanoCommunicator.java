@@ -393,7 +393,7 @@ public class VaddioBridgeNanoCommunicator extends SshCommunicator implements Mon
 
 			String currentValue = AudioInput.getValueByName(keyName).trim();
 			if (String.valueOf(VaddioNanoConstant.NUMBER_ONE).equalsIgnoreCase(value) && !data.contains(currentValue)) {
-				data = data + (VaddioNanoConstant.SPACE + currentValue);
+				data = data + VaddioNanoConstant.SPACE + currentValue;
 			}
 			if (String.valueOf(VaddioNanoConstant.ZERO).equalsIgnoreCase(value)) {
 				data = data.replace(currentValue, VaddioNanoConstant.EMPTY);

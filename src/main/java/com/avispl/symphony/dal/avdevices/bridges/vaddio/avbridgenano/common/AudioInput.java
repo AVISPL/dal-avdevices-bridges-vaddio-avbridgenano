@@ -73,7 +73,7 @@ public enum AudioInput {
 	 */
 	public static <T extends Enum<T>> String getValueByName(String name) {
 		try {
-			for (AudioInput audioInputEnum : AudioInput.values()) {
+			for (AudioInput audioInputEnum : values()) {
 				if (audioInputEnum.getPropertyName().equalsIgnoreCase(name)) {
 					return audioInputEnum.getValue();
 				}
